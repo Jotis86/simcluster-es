@@ -4,6 +4,7 @@ import { del } from '@vercel/blob'
 import { PROVINCIAS } from '../comun/provincias.js'
 import * as base from './base.js'
 import { asunto } from './cargo.js'
+import { ficheros } from './imagenes.js'
 
 // Al día, desde una misma conexión y entre todo el mundo. Todo esto cuesta dinero: lo que más, buscar tuits; lo que menos, el cargo de un enlace
 const TOPES = { altas: [20, Infinity], busca: [10, 100], cargos: [20, 1000], entradas: [30, 1000], ideas: [10, 300], firmas: [300, Infinity], candidaturas: [20, 500], votos: [300, Infinity] }
@@ -112,7 +113,7 @@ export const situa = (a, clave, prov, campo = 'p') => toca(a, clave, async (sql,
   await (campo === 'px' ? sql`update republica.personas set provincia_x = ${prov} where id = ${id(a)}` : sql`update republica.personas set provincia = ${prov} where id = ${id(a)}`); return { a: g.a, ...vista({ ...g, [campo]: prov }) }
 })
 export const muestra = (a, clave, si) => toca(a, clave, async (sql, g) => { await sql`update republica.personas set en_mapa = ${!!si} where id = ${id(a)}`; return { a: g.a, ...vista({ ...g, x: !si }) } })
-export const enMapa = async () => (await todas()).filter(g => !g.x).map(g => ({ a: g.a, p: vive(g), k: g.k?.[0], ver: ver(g) }))
+export const enMapa = async () => (await todas()).filter(g => !g.x).map(g => ({ a: g.a, p: vive(g), k: g.k?.[0], ver: ver(g), ...(g.j && { j: true }) })) // j: ha entrado con X, y por eso firma la Constitución
 // Uno a mano, a quien ya está en la lista. Solo desde lista.mjs.
 export const pon = (a, k) => toca(a, null, async (sql, g) => {
   const [otra] = await sql`select coalesce(p.arroba, c.de) as a from republica.cargos c left join republica.personas p on p.id = c.de where c.asunto = ${asunto(k[0])} and c.de <> ${id(a)}`; if (otra) return { igual: true, otra: otra.a }
@@ -120,11 +121,12 @@ export const pon = (a, k) => toca(a, null, async (sql, g) => {
 })
 
 // Con su clave, desde la página. Sin ella (clave === null), solo desde lista.mjs.
-// Se va con todo o no se va: si no se puede borrar la foto, no se borra nada y se le dice. No se repite, que eso ya lo hace el paquete de Vercel. Los cargos preparados van aparte porque no cuelgan de la persona
+// Se va con todo o no se va: si no se pueden borrar la foto y las imágenes que haya presentado, no se borra nada y se le dice. No se repite, que eso ya lo hace el paquete de Vercel. Los cargos preparados van aparte porque no cuelgan de la persona
 export const quita = async (a, clave) => {
   const r = await toca(a, clave, async sql => {
+    const l = await sql`select imagenes from republica.candidaturas where de = ${id(a)}`
     await sql`with c as (delete from republica.cargos where de = ${id(a)} and preparado) delete from republica.personas where id = ${id(a)}`
-    await del(`foto-${id(a)}`, { abortSignal: AbortSignal.timeout(5000) }).catch(cause => { throw Object.assign(new Error('No se ha podido borrar la foto', { cause }), { firme: true }) })
+    await del([`foto-${id(a)}`, ...ficheros(l.flatMap(x => x.imagenes))], { abortSignal: AbortSignal.timeout(5000) }).catch(cause => { throw Object.assign(new Error('No se han podido borrar la foto y sus imágenes', { cause }), { firme: true }) })
     return { quitada: true }
   }); return r.fuera ? { igual: true, quitada: false } : r
 }

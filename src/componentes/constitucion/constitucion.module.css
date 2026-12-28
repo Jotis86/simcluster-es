@@ -1,0 +1,62 @@
+.pagina{overflow-x:clip;padding-bottom:var(--sep-4)}
+
+/* El preámbulo es un documento con su orla, impreso en la primera hoja */
+.portada{container-type:inline-size;width:100%;height:100%}
+.preambulo{--orla:round(clamp(20px,8cqw,60px),1px);--margen:clamp(8px,5cqw,34px);height:100%;box-shadow:none}
+/* Seguida, la orla la lleva el documento entero */
+:global([data-seguida]) .preambulo{padding:0;background:none}
+:global([data-seguida]) .preambulo>:first-child{display:none}
+.preambulo :global(.gotica){display:block;font-size:11.2cqw;line-height:1;white-space:nowrap}
+.preambulo :global(.pluma){display:inline-block}
+.preambulo :global(.libro){display:block;margin-top:.7em;font-size:clamp(15px,4.6cqw,24px);line-height:1.45}
+
+.articulo{container-type:inline-size;width:100%}
+.anexo{container-type:inline-size;width:100%}
+
+.pagina{--cuadro:color-mix(in srgb,var(--boli) 18%,transparent)}
+
+/* La etiqueta del ejemplar, pegada en la guarda */
+.exlibris{container-type:inline-size;display:grid;justify-items:center;gap:4px;width:64%;margin:0 auto;padding:24px 20px 16px;background:var(--papel-claro);border:var(--trazo) solid var(--sepia);outline:1px solid var(--sepia);outline-offset:-8px;box-shadow:var(--sombra-hoja);text-align:center}
+.exlibris svg{width:44cqw;height:44cqw}
+.exlibris p{font-size:max(15px,7cqw);line-height:1.3}
+.exlibris .dueno{display:flex;align-items:end;justify-content:center;width:84%;height:26cqw;border-bottom:1px solid var(--sepia);font-size:16cqw}
+
+.indice{container-type:inline-size;width:100%;max-width:var(--columna,440px)}
+.indice>*+*{margin-top:4.6cqw}
+.indice h2{font-size:12cqw;font-weight:400;line-height:1;letter-spacing:0}
+.indice h3{font-size:max(15px,4cqw);font-weight:400;line-height:1.3}
+.indice ul{list-style:none;margin-bottom:0;padding:0}
+.indice h3+ul{margin-top:4px}
+.indice li{border-top:1px solid var(--linea)}
+.indice a{display:grid;grid-template-columns:2.2em 1fr auto;align-items:center;min-height:max(28px,7.4cqw);padding:0 8px 0 4px;color:inherit;font-size:max(16px,4.3cqw);line-height:1.2;text-decoration:none}
+.indice a:hover span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.16em}
+.indice a b{font:400 .8em/1 var(--letra-titular)}
+.indice em{font-style:normal;font-size:max(15px,3.6cqw)}
+.indice .suelto{margin-top:4.6cqw}
+.voto{background:var(--papel-voto)}
+.voto em{font-weight:700}
+.falta b{color:var(--lapiz)}
+
+.disposiciones{display:grid;align-content:space-between;gap:12px;height:100%}
+.disposiciones h2{font-size:calc(.62*var(--t-titulo-2));font-weight:400;line-height:1.1;letter-spacing:0}
+.disposiciones p{margin-top:4px;font-size:var(--t-lectura);line-height:1.42}
+
+/* Las firmas */
+.fe{container-type:inline-size;display:grid;justify-items:start;gap:12px;width:100%;font-size:var(--t-texto)}
+.fe>:global(.libro){font-size:max(17px,4.9cqw);line-height:1.45}
+.fe>p:empty:not(.raya){display:none}
+.lacre{display:block;justify-self:end;width:30cqw;height:auto;margin-bottom:-14cqw}
+.raya{display:flex;align-items:end;width:100%;height:24cqw;padding:0 0 8px 8px;border-bottom:var(--trazo) solid var(--sepia)}
+.escribe{font-size:max(44px,14cqw)}
+.firmas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;width:100%}
+.firmas dl{margin:0}
+.firmas dl>div+div{margin-top:8px}
+.firmas dt{font-size:var(--t-nota);line-height:1.3;border-bottom:1px solid var(--linea)}
+.firmas dd{container-type:inline-size;margin:0;padding-top:4px;font-size:var(--t-firma);line-height:1}
+
+@media(max-width:999.98px){.indice a{min-height:var(--toque)}}
+
+@media screen and (scripting:enabled) and (prefers-reduced-motion:no-preference){
+  .cae{scale:1.6;opacity:0;rotate:-14deg}
+  :global(.visto) .cae{scale:1;opacity:1;rotate:0deg;transition:scale .32s var(--curva-golpe) var(--tiempo-pluma),rotate .32s var(--curva-golpe) var(--tiempo-pluma),opacity .1s linear var(--tiempo-pluma)}
+}

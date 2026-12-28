@@ -7,7 +7,7 @@ import { faltan } from '../.github/capturas.mjs'
 const raiz = f => new URL(`../${f}`, import.meta.url), PLANTILLA = readFileSync(raiz('.github/pull_request_template.md'), 'utf8')
 
 test('hacen falta capturas si cambia algo que se ve', () => {
-  const seVen = ['src/componentes/mapa/Mapa.jsx', 'src/componentes/mapa/mapa.module.css', 'src/app/mapa/page.jsx', 'src/app/estilos.css', 'public/bandera.svg', 'src/lib/comun/provincias.js', 'src/lib/servidor/tarjeta.js', 'src/lib/comun/dnia.js']
+  const seVen = ['src/componentes/mapa/Mapa.jsx', 'src/componentes/mapa/mapa.module.css', 'src/app/mapa/page.jsx', 'src/componentes/diseno/variables.css', 'public/bandera.svg', 'src/lib/comun/provincias.js', 'src/lib/servidor/tarjeta.js', 'src/lib/comun/dnia.js']
   const noSeVen = ['README.md', 'src/app/api/ideas/route.js', 'src/lib/servidor/lista.js', 'db/migraciones/0002_ideas.sql', 'test/ideas.test.mjs', 'desarrollo/gente.mjs']
   assert.deepEqual(faltan([...seVen, ...noSeVen], 'Cambia el mapa.'), seVen); assert.deepEqual(faltan(noSeVen, null), []); assert.deepEqual(faltan(seVen, null), seVen)
   for (const f of [...seVen, ...noSeVen]) assert.ok(existsSync(raiz(f)), `${f} ya no está: hay que revisar la lista`)

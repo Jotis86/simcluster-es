@@ -34,16 +34,14 @@ export function DeConcursos() {
   })}</ul>
 }
 
-// Todas las etapas piden lo mismo, así que se pide una vez
-let pedidas
 export function DeLaGente({ etapa }) {
   const [l, ponL] = useState(null)
-  useEffect(() => { let vale = true; pedidas ??= trae('ideas').finally(() => setTimeout(() => { pedidas = null }, 5000)); pedidas.then(r => { if (vale) ponL(r.ideas.filter(i => i.etapa === etapa)) }, () => {}); return () => { vale = false } }, [etapa])
+  useEffect(() => { trae('ideas').then(r => ponL(r.ideas.filter(i => i.etapa === etapa)), () => {}) }, [etapa])
   const mejor = l?.filter(i => i.firmas).toSorted((a, b) => b.firmas - a.firmas)[0]
 
   return <>
-    {mejor && <figure className={css.idea}>
-      <blockquote>{mejor.texto}</blockquote>
+    {mejor && <figure className={`hoja ${css.idea}`}>
+      <blockquote className="libro">{mejor.texto}</blockquote>
       <figcaption>La idea más firmada, de @{mejor.a}. Lleva {firmas(mejor.firmas)}.</figcaption>
     </figure>}
     <p className={css.acciones}><Link href={`/ideas?etapa=${etapa}`}>{!l?.length ? 'Dar una idea para esta etapa' : l.length === 1 ? 'Ver la idea que hay o dar otra' : `Ver las ${l.length} ideas o dar otra`}</Link></p>

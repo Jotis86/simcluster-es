@@ -110,7 +110,7 @@ test('la provincia: se pide a quien le falta y solo la cambia su dueña', async 
 test('el mapa: sale todo el mundo menos quien se quita, y no enseña nada privado', async () => {
   const [A] = await dentro('Ana'); await dentro('berto', null); assert.equal(await enMapa(), 'Ana,berto')
   assert.equal((await navegador()('PUT', { arroba: 'ana', mapa: false })).c, 404); await A('PUT', { arroba: 'ana', mapa: false }); assert.equal(await enMapa(), 'berto'); await A('PUT', { arroba: 'ana', mapa: true }); assert.equal(await enMapa(), 'Ana,berto')
-  const { gente } = await (await mapa.GET()).json(); assert.deepEqual(new Set(gente.flatMap(Object.keys)), new Set(['a', 'p', 'ver'])); const [, clave] = A.galleta().split('.'); assert.ok(clave && !(await todo()).includes(clave), 'las claves se guardan resumidas')
+  const { gente } = await (await mapa.GET()).json(); assert.deepEqual(new Set(gente.flatMap(Object.keys)), new Set(['a', 'p', 'ver', 'j'])); const [, clave] = A.galleta().split('.'); assert.ok(clave && !(await todo()).includes(clave), 'las claves se guardan resumidas')
 })
 
 test('si alguien apuntó a otra persona, la pierde cuando esa persona entra', async () => {
@@ -186,7 +186,7 @@ test('en local, X vuelve a la dirección que está abierta, que no puede ser loc
 })
 
 test('la dirección de antes lleva a la nueva, con su ruta', async () => {
-  const { default: config } = await import('../next.config.mjs'), [r, ...mas] = await config('phase-production-build').redirects(); assert.equal(mas.length, 0)
+  const { default: config } = await import('../next.config.mjs'), [r, ...mas] = await config('phase-production-build').redirects(); assert.deepEqual(mas.map(x => x.source), ['/concursos/lema'])
   assert.deepEqual([r.source, r.has, r.destination, r.permanent], ['/:ruta*', [{ type: 'host', value: 'republicadelsimcluster.vercel.app' }], `${PUBLICA}/:ruta*`, false]); assert.ok(!PUBLICA.includes(r.has[0].value), 'si fueran la misma, no acabaría nunca')
 })
 

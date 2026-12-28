@@ -1,0 +1,70 @@
+/* Lo que es igual en toda la web: letras, campos, botones, enlaces y los dos fondos. Lo de una sola página va en su CSS Module */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;background:var(--papel);color:var(--tinta);font:var(--t-texto)/1.45 var(--letra-texto);color-scheme:light;overflow-x:clip}
+h1,h2{font-family:var(--letra-titular);font-weight:400;letter-spacing:-.02em;margin:0}
+h3{margin:0}
+p{margin:0;text-wrap:pretty}
+fieldset{margin:0;padding:0;border:0}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+label{font-weight:700}
+input,select,textarea{width:100%;min-height:var(--boton);padding:8px 16px;border:1px solid var(--tinta);border-radius:var(--radio);background:var(--blanco);color:var(--tinta);font:var(--t-texto)/1.35 var(--letra-texto)}
+/* El desplegable es el del navegador, así que con el teclado y en el móvil va como siempre. La flecha son dos triángulos, y la lista abierta se pinta donde se deja: en Firefox sale la del sistema */
+select{appearance:none;padding-right:40px;background:linear-gradient(45deg,transparent 50%,var(--tinta) 50%) calc(100% - 20px) calc(50% + 1px)/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,var(--tinta) 50%) calc(100% - 14px) calc(50% + 1px)/6px 6px no-repeat,var(--blanco);text-overflow:ellipsis;cursor:pointer}
+@supports (appearance:base-select){
+  select,::picker(select){appearance:base-select}
+  select{align-items:center}
+  select::picker-icon{display:none}
+  ::picker(select){max-height:min(440px,60vh);margin-block:4px;padding:4px;border:1px solid var(--tinta);border-radius:var(--radio);background:var(--papel-claro);color:var(--tinta);box-shadow:var(--sombra-documento)}
+  option{min-height:var(--toque);padding:8px 12px;gap:12px;align-items:center;border-radius:calc(var(--radio) - 4px);white-space:normal;cursor:pointer}
+  optgroup{padding-top:8px;font-weight:700}
+  optgroup option{font-weight:400}
+  option:checked{background:var(--amarillo);font-weight:700}
+  option:hover:not(:checked){background:color-mix(in srgb,currentColor 10%,transparent)}
+  option:focus-visible{outline:var(--trazo) solid var(--tinta);outline-offset:-2px}
+  option::checkmark{order:1;margin-left:auto}
+}
+textarea{padding:12px;resize:vertical}
+/* Una guía con su tirador */
+input[type=range]{appearance:none;display:block;margin:0;min-height:var(--toque);padding:0;border:0;background:linear-gradient(currentColor 0 0) center/100% var(--trazo) no-repeat;color:inherit;cursor:grab}
+input[type=range]:active{cursor:grabbing}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;border:var(--trazo) solid var(--tinta);border-radius:50%;background:var(--amarillo)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border:var(--trazo) solid var(--tinta);border-radius:50%;background:var(--amarillo)}
+::placeholder{color:var(--tinta-suave);opacity:1}
+:focus-visible{outline:3px solid var(--texto);outline-offset:2px}
+
+/* El amarillo es para lo principal de cada bloque. Lo que lo acompaña va hueco: class="boton hueco" */
+.boton{display:inline-flex;align-items:center;justify-content:center;min-height:var(--boton);padding:8px 24px;border:0;border-radius:var(--radio-boton);background:var(--amarillo);color:var(--tinta);font:700 var(--t-texto)/1.1 var(--letra-texto);text-decoration:none;cursor:pointer}
+.boton:hover{background:var(--amarillo-claro)}
+.hueco{border:var(--trazo) solid currentColor;background:none;color:inherit}
+.hueco:hover{border-color:var(--texto);background:var(--texto);color:var(--fondo)}
+/* Un botón que es solo un dibujo: cerrar, pasar a la siguiente. Lleva dentro un svg de 24 × 24 */
+.redondo{display:grid;place-items:center;flex:none;width:var(--boton);height:var(--boton);padding:0;border:var(--trazo) solid currentColor;border-radius:50%;background:none;color:inherit;cursor:pointer}
+.redondo:hover:not(:disabled){border-color:var(--texto);background:var(--texto);color:var(--fondo)}
+.redondo:disabled{opacity:.35;cursor:default}
+.redondo svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+/* Un botón que parece un enlace, para lo que se hace poco */
+.enlace{min-height:var(--toque);padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer}
+.enlace:hover{text-decoration-thickness:2px}
+.boton:disabled,.enlace:disabled{opacity:.6;cursor:default}
+.mal{font-weight:700}
+/* Lo que se abre encima de la página */
+dialog{color:inherit}
+dialog::backdrop{background:var(--velo)}
+:root:has(dialog[open]){overflow:hidden}
+/* Solo para quien usa un lector de pantalla */
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* La mesa es verde, y encima hay papeles */
+.mesa{--fondo:var(--verde);--texto:var(--blanco);background:var(--fondo);color:var(--texto)}
+.hoja{--fondo:var(--papel-claro);--texto:var(--tinta);background:var(--fondo);color:var(--texto);box-shadow:var(--sombra-hoja)}
+
+.gotica{font-family:var(--letra-gotica);font-weight:400;letter-spacing:0}
+.libro{font-family:var(--letra-libro)}
+.lapiz{font-family:var(--letra-lapiz);color:var(--lapiz)}
+
+/* Lo que se escribe a pluma aparece de izquierda a derecha al llegar a la vista. Sin JavaScript, con menos movimiento o impreso, ya está escrito */
+@media screen and (scripting:enabled) and (prefers-reduced-motion:no-preference){
+  .pluma{clip-path:polygon(-2% -40%,-2% -40%,-8% 140%,-8% 140%)}
+  .visto .pluma,.visto.pluma{clip-path:polygon(-2% -40%,112% -40%,106% 140%,-8% 140%);transition:clip-path var(--tarda,var(--tiempo-pluma)) var(--curva-pluma) var(--espera,0s)}
+}

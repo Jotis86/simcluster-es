@@ -1,10 +1,10 @@
-// Todo lo que pasa en la portada: entrar, poner la provincia, sacar el cargo y quitarse. Los componentes solo pintan lo que sale de aquí
+// Todo lo que pasa con tu DNIA, en la portada y en tu perfil: entrar, poner la provincia, sacar el cargo y quitarse. Los componentes solo pintan lo que sale de aquí
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { WEB } from '../../lib/comun/web.js'
 import { mismaArroba, oye, pide, yo } from '../comun/sesion.js'
 
 export const NOTAS = {
-  alta: 'De X leemos tu arroba, tu foto y tu bio, y no podemos publicar nada por ti. Una IA externa lee la bio y tuits públicos tuyos para darte el cargo, y no los guardamos. Sales en el mapa con tu foto y tu cargo, y cualquiera puede ver tu DNIA.',
+  alta: 'De X leemos tu arroba, tu foto y tu bio, y no podemos publicar nada por ti. Una IA externa lee la bio y tuits públicos tuyos para darte el cargo, y no los guardamos. Sales en el mapa con tu foto y tu cargo, firmas la Constitución y cualquiera puede ver tu DNIA.',
   cargo: 'En X, pulsa compartir en el tuit y copia el enlace. Lo lee una IA externa y no lo guardamos.',
 }
 const NO = 'No se ha podido guardar. Prueba otra vez.', NOLEE = 'No se ha podido leer. Prueba otra vez.', FUERA = 'Se ha cerrado tu sesión en este navegador. Entra otra vez con X.'
@@ -32,6 +32,7 @@ export function useLista(ajena) {
   const [cabeza, ponCabeza] = useState('') // lo que sale en lugar del cargo mientras se busca o si falla
   const [dicho, ponDicho] = useState(null)
   const [entrando, ponEntrando] = useState(false) // acaba de volver de X y falta saber quién es
+  const [sabe, ponSabe] = useState(false) // si ya ha contestado el servidor. Hasta entonces la cookie puede no estar
   const [abierto, abre] = useState('') // lo que se ha abierto a mano: el formulario de sitio o de cargo, o la pregunta de quita
   const [golpe, ponGolpe] = useState(0) // cada vez que sube, se estampa el sello
   const [ocupado, ponOcupado] = useState(false), enMarcha = useRef(false)
@@ -47,7 +48,7 @@ export function useLista(ajena) {
   }
   function entra(n, nueva) {
     actual.current = null; lleva(n); ponOtra(null); ponEntrando(false); ponDicho(null)
-    if (ajena) history.replaceState(null, '', '/')
+    if (ajena) history.replaceState(null, '', '/perfil') // el enlace era el suyo
     if (nueva) { ponGolpe(g => g + 1); enfoca({ id: 'puesto', mira: true }) }
   }
   function sale(texto) {
@@ -80,7 +81,7 @@ export function useLista(ajena) {
     avisa('cargo', 'Leyendo el tuit. Tarda unos segundos.')
     return consigue({ enlace }, 'Leyendo tu tuit…', () => enfoca({ id: 'puesto', mira: true }), q => avisa('cargo', q.dice ?? FALLOS_CARGO[q.error] ?? NOLEE, true))
   }
-  const otroCargo = () => consigue({ otro: true }, '', () => enfoca({ id: 'otro' }), () => ponCabeza('No se ha podido cambiar. Prueba otra vez.'))
+  const otroCargo = () => consigue({ otro: true }, '', () => enfoca({ id: 'otro' }), () => avisa('otro', 'No se ha podido cambiar. Prueba otra vez.', true))
   const situa = provincia => {
     avisa('sitio')
     return espera('PUT', { provincia }, (ok, q) => {
@@ -88,8 +89,8 @@ export function useLista(ajena) {
       lleva(q); enfoca({ id: 'puesto', mira: true }); if (q.busca) return buscaMios()
     })
   }
-  const muestra = mapa => espera('PUT', { mapa }, (ok, q) => ok ? (lleva(q), ponDicho(null)) : ponDicho(NO))
-  const quita = () => espera('DELETE', {}, (ok, q) => q.quitada ? sale('Ya no estás en la lista.') : ponDicho('No se ha podido quitar. Recarga la página y prueba otra vez.'))
+  const muestra = mapa => espera('PUT', { mapa }, (ok, q) => ok ? lleva(q) : avisa('mapa', NO, true))
+  const quita = () => espera('DELETE', {}, (ok, q) => q.quitada ? sale('Ya no estás en la lista.') : avisa('quita', 'No se ha podido quitar. Recarga la página y prueba otra vez.', true))
   // Abre X con el tuit escrito. El enlace es el de esa persona, así que debajo sale su DNIA sin adjuntar nada
   const cuenta = () => {
     const web = WEB + (r.ver ?? ''), cc = mismaArroba(r.a, 'jgarcelan') ? '' : '\n\ncc @jgarcelan'
@@ -125,7 +126,7 @@ export function useLista(ajena) {
       if (enMarcha.current || document.activeElement?.closest('form') || yo()?.a !== g?.a) return
       const n = { ...g, ...q, a }
       if (deOtra) { yo(n); ponConocida(true) } else if (g) lleva(n); else entra(n, nueva)
-    }).catch(mal)
+    }).catch(mal).finally(() => { if (vale) ponSabe(true) })
     return () => { vale = false }
   }, [])
 
@@ -142,7 +143,7 @@ export function useLista(ajena) {
   }, [r, otra, borrador])
 
   return {
-    r, otra, conocida, entrando, d, golpe, foco, ocupado, avisos, cabeza, dicho, abierto, buscando: !!borrador.cargo,
+    r, otra, conocida, entrando, sabe, d, golpe, foco, ocupado, avisos, cabeza, dicho, abierto, buscando: !!borrador.cargo,
     escribe: ponBorrador, abre: que => { abre(que); enfoca({ id: ENFOCA[que], baja: true }) },
     buscaMios, leeTuit, otroCargo, situa, muestra, quita, cuenta,
   }

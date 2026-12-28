@@ -1,8 +1,8 @@
-// /u/arroba-código: el DNIA de esa persona y su tarjeta para X. Con la arroba sola no se llega: hace falta el código del enlace.
+// /u/arroba-código: el pasaporte de esa persona y su tarjeta para X. Con la arroba sola no se llega: hace falta el código del enlace.
 // Se hace en cada visita, sin guardar nada: si alguien cambia de cargo y lo publica, X tiene que ver el nuevo
 import { redirect } from 'next/navigation'
 import { cache } from 'react'
-import { Portada } from '../../../componentes/portada/Portada.jsx'
+import { Perfil } from '../../../componentes/perfil/Perfil.jsx'
 import { cabezaDe } from '../../../lib/servidor/cabeza.js'
 import { compartida } from '../../../lib/servidor/lista.js'
 
@@ -16,5 +16,5 @@ export async function generateMetadata({ params }) {
 
 export default async function Persona({ params }) {
   const g = await busca(params); if (!g) redirect('/')
-  return <Portada ajena={g} />
+  return <Perfil ajena={g} />
 }

@@ -6,9 +6,11 @@ export function Alta({ lista }) {
   const aviso = lista.avisos.alta
   return (
     <div className={css.alta}>
+      <h2>Tus tuits deciden tu&nbsp;cargo</h2>
+      <p className={css.que}>En 2027, la gente te dará un ministerio.</p>
       {!lista.entrando && <a id="entra" className="boton" href="/api/x">Entrar con X</a>}
-      <p role="status" className={aviso?.mal ? 'mal' : ''}>{lista.entrando ? 'Entrando…' : aviso?.texto}</p>
-      {!lista.entrando && <p>{NOTAS.alta}</p>}
+      <p role="status" className={`${css.aviso} ${aviso?.mal ? 'mal' : ''}`}>{lista.entrando ? 'Entrando…' : aviso?.texto}</p>
+      {!lista.entrando && <p className={css.nota}>{NOTAS.alta}</p>}
     </div>
   )
 }
