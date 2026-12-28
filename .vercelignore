@@ -8,6 +8,6 @@
 .DS_Store
 node_modules
 desarrollo
+docs
 scripts
-supabase
 test
