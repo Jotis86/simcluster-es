@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Quitarme de la lista
+    url: https://github.com/jorgegarcelan/simcluster-es/blob/main/SECURITY.md#quitarte-de-la-lista
+    about: No hace falta abrir un aviso público.
+  - name: Fallo de seguridad o de privacidad
+    url: https://github.com/jorgegarcelan/simcluster-es/security/advisories/new
+    about: Solo lo ve quien mantiene el proyecto.

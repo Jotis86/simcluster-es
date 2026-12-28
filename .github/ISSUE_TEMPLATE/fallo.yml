@@ -1,0 +1,16 @@
+name: Algo falla o no se entiende
+description: En la página publicada, en el juego o al arrancarlo en local
+labels: [bug]
+body:
+  - type: textarea
+    id: que
+    attributes:
+      label: Qué ha pasado
+      description: Qué estabas haciendo, qué esperabas y qué ha salido. No pongas tu enlace personal ni datos de otras personas.
+    validations: { required: true }
+  - type: input
+    id: donde
+    attributes:
+      label: Dónde
+      placeholder: Safari en un iPhone 15, en /mapa
+    validations: { required: true }

@@ -1,0 +1,28 @@
+// La lista de espera llena de gente inventada, para `npm run dev`. Al parar, se borra
+import { PROVINCIAS } from '../lib/comun/provincias.js'
+import { pega } from './pega.mjs'
+
+const uno = l => l[Math.floor(Math.random() * l.length)]
+const COSAS = ['Despliegues', 'Kebabs', 'Teclados', 'Reuniones', 'Cafés', 'Prompts', 'Pestañas Abiertas', 'Tokens', 'Merges', 'Side Projects', 'Capturas de Pantalla', 'Demos', 'Dominios sin Usar', 'Auriculares', 'Hilos', 'Pull Requests', 'Post-its', 'Contraseñas', 'Sillas', 'Cables']
+const PEROS = ['en Viernes', 'de Madrugada', 'sin Documentar', 'en Remoto', 'a Medias', 'por Triplicado', 'en Festivo', 'sin Avisar', 'de Última Hora', 'con Prisa', 'en Diferido', 'sin Pruebas']
+const PUESTOS = ['Director/a General', 'Embajador/a', 'Notario/a', 'Inspector/a General', 'Registrador/a', 'Alto/a Comisionado/a', 'Portavoz', 'Defensor/a']
+// Los cargos se reparten como una baraja: si salieran al azar, muchos los llevaría ya otra persona y la web los descartaría
+const baraja = () => COSAS.flatMap(c => PEROS.map(p => `${c} ${p}`)).toSorted(() => Math.random() - .5); let quedan = baraja()
+const inventa = puestos => Array.from({ length: 3 }, () => { if (!quedan.length) quedan = baraja(); const que = quedan.pop(); return { puesto: uno(puestos), destino: `de ${que}`, porque: `Por ser la prueba de que hay ${que.toLowerCase()}`, tuit: 1 } })
+pega.cargos = e => inventa(e.puestos_libres)
+
+// El tuit vale con cualquier número: https://x.com/tu_arroba/status/12345. Es de quien diga el enlace y lleva dentro lo último que esa persona ha visto en su DNIA, así que también sirve para sellarlo.
+// Quién lo escribe se sabe por lo que se manda a /api/lista, y lo que ha visto, por lo que contesta
+const autores = new Map(), enlaces = new Map(), lee = Request.prototype.json, contesta = Response.json.bind(Response)
+const apuntaTuit = enlace => { const [, a, id] = /x\.com\/(\w+)\/status\/(\d+)/.exec(enlace) ?? []; if (a) autores.set(id, a); return enlace }
+Request.prototype.json = async function () { const d = await lee.call(this); apuntaTuit(String(d?.sella ?? d?.enlace ?? '')); return d }
+Response.json = (o, mas) => { if (o?.ver) enlaces.set(/^\/u\/(\w+)-/.exec(o.ver)[1].toLowerCase(), `http://localhost${o.ver}${o.marca ?? ''}`); return contesta(o, mas) }
+pega.tuit = id => { const a = autores.get(id); return a && [a, `Otro viernes, otro despliegue. ${enlaces.get(a.toLowerCase()) ?? ''}`] }
+pega.suyos = a => a.toLowerCase().startsWith('sin') ? [] : [apuntaTuit(`https://x.com/${a}/status/${Date.now()}`)] // a quien empiece por «sin» no se le encuentran tuits, para ver qué pasa
+
+const { apunta, nombra, sella, todas } = await import('../lib/espera/lista.js')
+const NOMBRES = 'lola pepe marta iker nuria pablo aitana hugo carla dani sofia alex vera marc elsa bruno irene jon paula leo clara unai rocio adri noa saul ines raul emma biel'.split(' '), DONDE = [...'28 28 28 28 08 08 08 46 46 41 41 29 48 15 50 33 44 44 44 00'.split(' '), ...Object.keys(PROVINCIAS)]
+if (!(await todas()).length) for (const [i, n] of NOMBRES.entries()) { // al recargar un fichero, la gente sigue
+  const a = `demo_${n}`, { clave } = await apunta(a, null, i % 10 === 5 ? undefined : uno(DONDE)); // tres se quedan sin provincia
+  await nombra(a, inventa(PUESTOS).map(c => [`${c.puesto} ${c.destino}`, c.porque]), clave); if (i % 3) await sella(a, clave, String(10_000 + i))
+}

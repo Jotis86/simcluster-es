@@ -1,0 +1,25 @@
+name: Un nombre mejor para una provincia
+description: Propón el nombre y el chiste
+title: 'Provincia: '
+labels: [provincias]
+body:
+  - type: input
+    id: provincia
+    attributes:
+      label: Provincia
+      placeholder: Teruel
+    validations: { required: true }
+  - type: input
+    id: nombre
+    attributes:
+      label: Nombre nuevo
+      description: Corto, para que quepa en el mapa, y que se siga reconociendo la provincia.
+      placeholder: 404 Teruel
+    validations: { required: true }
+  - type: input
+    id: chiste
+    attributes:
+      label: Frase
+      description: Lo que sale al pulsar la provincia en el mapa.
+      placeholder: Existe. Lo que está mal es la ruta.
+    validations: { required: true }
