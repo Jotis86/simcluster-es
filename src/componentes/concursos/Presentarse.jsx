@@ -40,10 +40,10 @@ export function Presentarse({ c, yo, presenta }) {
             <label htmlFor={suelta}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>{abriendo ? 'Abriendo…' : l.length ? 'Poner más' : 'Elige imágenes o suéltalas aquí'}</label>
           </li>}
         </ul>
-        {quedan > 1 && <p>¿No tienes ninguna? <button className="enlace" type="button" onClick={() => ponTaller(true)}>Dibújalas en el taller</button>{c.plantillas && <> o <a href="#plantillas">baja una plantilla</a></>}</p>}
+        {quedan > 2 && <p>¿No tienes ninguna? <button className="enlace" type="button" onClick={() => ponTaller(true)}>Dibújalas en el taller</button>{c.plantillas && <> o <a href="#plantillas">baja una plantilla</a></>}</p>}
       </fieldset>
 
-      <label htmlFor="porque">Por qué <span>(si quieres)</span></label>
+      <label htmlFor="porque">{c.explica ?? 'Por qué'} <span>(si quieres)</span></label>
       <textarea id="porque" rows={3} value={porque} aria-describedby="nota" onChange={e => { ponPorque(e.target.value); ponMal('') }} />
       <button className="boton" disabled={ocupado || abriendo}>{ocupado ? 'Presentando…' : 'Presentarme'}</button>
       <p id="nota" role="status" className={mal ? 'mal' : ''}>{mal || (sobran ? `Sobran ${sobran} caracteres.` : `Sale con tu arroba. El nombre, hasta ${c.largo.max} caracteres. Las imágenes tienen que ser tuyas. Una IA externa lo revisa todo antes de publicarlo.`)}</p>
